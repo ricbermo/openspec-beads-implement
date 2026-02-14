@@ -1,122 +1,122 @@
 # openspec-beads-implement
 
-Skill para integrar OpenSpec y Beads durante la implementación de cambios.
+Skill to integrate OpenSpec and Beads during change implementation.
 
-## Qué hace
+## What It Does
 
-Esta skill permite trabajar con ambos sistemas simultáneamente:
+This skill allows working with both systems simultaneously:
 
-- **Beads**: Tracking del progreso de implementación
-- **OpenSpec**: Mantiene las tasks actualizadas automáticamente
+- **Beads**: Implementation progress tracking
+- **OpenSpec**: Keeps tasks updated automatically
 
-## Requisitos
+## Requirements
 
-- OpenSpec CLI instalado
-- Beads inicializado en el proyecto (`bd init`)
-- Skill `openspec-to-beads` (para crear los beads desde specs)
+- OpenSpec CLI installed
+- Beads initialized in the project (`bd init`)
+- Skill `openspec-to-beads` (to create beads from specs)
 
-## Uso
+## Usage
 
-### 1. Pre-requisito: Crear beads desde specs
+### 1. Prerequisites: Create beads from specs
 
-Primero, asegúrate de tener los beads creados desde OpenSpec:
+First, ensure you have beads created from OpenSpec:
 
 ```bash
-# Ejecutar la skill openspec-to-beads
+# Run the openspec-to-beads skill
 ```
 
-Esto crea issues en Beads con labels `spec:<change-name>`.
+This creates issues in Beads with labels `spec:<change-name>`.
 
-### 2. Iniciar implementación
+### 2. Start implementation
 
 ```bash
 openspec apply <change-name>
 ```
 
-La skill detectará que hay beads y ofrecerá usarlos para tracking.
+The skill will detect that beads exist and offer to use them for tracking.
 
-### 3. Durante la implementación
+### 3. During implementation
 
-La skill automáticamente:
+The skill automatically:
 
-1. Busca beads con label `spec:<change>`
-2. Actualiza el issue a `in_progress`
-3. Implementa el cambio
-4. Cierra el issue en Beads
-5. Marca la task como completada en OpenSpec
+1. Searches beads with label `spec:<change>`
+2. Updates issue to `in_progress`
+3. Implements the change
+4. Closes the issue in Beads
+5. Marks the task as completed in OpenSpec
 
-### 4. Al finalizar
+### 4. When finished
 
 ```bash
-bd sync  # Sincronizar beads con git
+bd sync  # Sync beads with git
 ```
 
-## Workflow Completo
+## Complete Workflow
 
 ```
 ┌─────────────────────┐
-│  1. openspec-to-beads  │  (crear beads desde specs)
+│  1. openspec-to-beads  │  (create beads from specs)
 └──────────┬──────────┘
            ▼
 ┌─────────────────────┐
-│  2. openspec-apply  │  (iniciar implementación)
+│  2. openspec-apply  │  (start implementation)
 └──────────┬──────────┘
            ▼
 ┌─────────────────────┐
-│  3. Beads + OpenSpec │  (trabajo simultáneo)
-│     se sincronizan   │
+│  3. Beads + OpenSpec │  (simultaneous work)
+│     synchronized    │
 └──────────┬──────────┘
            ▼
 ┌─────────────────────┐
-│  4. openspec-archive │  (archivar cambio)
+│  4. openspec-archive │  (archive change)
 └─────────────────────┘
 ```
 
-## Instalación
+## Installation
 
-Copia esta skill en tu directorio de skills:
+Copy this skill to your skills directory:
 
 ```bash
-# En tu proyecto opencode
+# In your opencode project
 cp -r /path/to/openspec-beads-implement .agents/skills/
 ```
 
-O clona directamente en `.agents/skills/`:
+Or clone directly into `.agents/skills/`:
 
 ```bash
 git clone git@github.com:ricbermo/openspec-beads-implement.git .agents/skills/openspec-beads-implement
 ```
 
-## Vinculación
+## Linking
 
-Los beads se vinculan con OpenSpec mediante:
+Beads are linked with OpenSpec via:
 
 - **Label**: `spec:<change-name>`
-- **Prefijo en título**: `[<change-name>]`
+- **Title prefix**: `[<change-name>]`
 
-Ejemplo:
-
-```bash
-bd create "[add-auth] Implementar login API" --labels "spec:add-auth"
-```
-
-## Errores Comunes
-
-### "No se encontraron beads"
+Example:
 
 ```bash
-⚠️  No se encontraron beads con label spec:<change>
-Ejecuta primero: Skill openspec-to-beads
+bd create "[add-auth] Implement login API" --labels "spec:add-auth"
 ```
 
-### "Beads no inicializado"
+## Common Errors
+
+### "No beads found"
 
 ```bash
-⚠️  Beads no está inicializado
-Ejecuta: bd init --prefix <project>
+⚠️  No beads found with label spec:<change>
+Run first: Skill openspec-to-beads
 ```
 
-## Ver También
+### "Beads not initialized"
 
-- [openspec-to-beads](https://github.com/ricbermo/openspec-to-beads) - Crear beads desde specs
-- [openspec-apply-change](https://github.com/ricbermo/openspec-apply-change) - Implementación sin beads
+```bash
+⚠️  Beads is not initialized
+Run: bd init --prefix <project>
+```
+
+## See Also
+
+- [openspec-to-beads](https://github.com/ricbermo/openspec-to-beads) - Create beads from specs
+- [openspec-apply-change](https://github.com/ricbermo/openspec-apply-change) - Implementation without beads

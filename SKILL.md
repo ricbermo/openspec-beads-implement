@@ -1,153 +1,153 @@
 ---
 name: openspec-beads-implement
-description: Integra OpenSpec y Beads durante implementación. Trabaja issues de Beads y actualiza tareas de OpenSpec automáticamente. Activa cuando el usuario quiere implementar un cambio usando beads como tracker.
+description: Integrates OpenSpec and Beads during implementation. Works on Beads issues and updates OpenSpec tasks automatically. Activates when user wants to implement a change using beads as tracker.
 ---
 
 # OpenSpec + Beads Implementation Skill
 
-Esta skill integra ambos sistemas durante la implementación: usa Beads para tracking de trabajo y actualiza OpenSpec automáticamente.
+This skill integrates both systems during implementation: uses Beads for work tracking and updates OpenSpec automatically.
 
-## Cuándo Activar
+## When to Activate
 
-- Usuario ejecuta `openspec apply <change>` Y hay beads inicializado
-- Usuario dice "implementa esto con beads", "trabaja en <change>"
-- Usuario pregunta cómo trabajar con ambos sistemas
+- User runs `openspec apply <change>` AND beads is initialized
+- User says "implement this with beads", "work on <change>"
+- User asks how to work with both systems
 
-## Flujo Principal
+## Main Flow
 
-### 1. Seleccionar Change
+### 1. Select Change
 
 ```bash
 openspec status --change "<name>" --json
 ```
 
-Igual que openspec-apply-change.
+Same as openspec-apply-change.
 
-### 2. Vincular con Beads
+### 2. Link with Beads
 
 ```bash
 bd list --labels "spec:<change>" --json
 ```
 
-**Si no existen issues**:
+**If no issues exist**:
 
-- Ejecutar openspec-to-beads primero: `Skill: openspec-to-beads`
-- O avisar al usuario que no hay beads para este change
+- Run openspec-to-beads first: `Skill: openspec-to-beads`
+- Or warn user that there are no beads for this change
 
-### 3. Loop de Implementación
+### 3. Implementation Loop
 
-Para cada task de OpenSpec:
+For each OpenSpec task:
 
-1. **Encontrar bead equivalente**
-   - Buscar por título que contenga el texto de la task
-   - Usar label `spec:<change>` para filtrar
+1. **Find equivalent bead**
+   - Search by title containing the task text
+   - Use label `spec:<change>` to filter
 
-2. **Actualizar estado en Beads**
+2. **Update status in Beads**
 
    ```bash
    bd update <bead-id> --status in_progress
    ```
 
-3. **Implementar** el cambio
+3. **Implement** the change
 
-4. **Cerrar bead**
+4. **Close bead**
 
    ```bash
    bd close <bead-id> --reason "Completed: <task-text>"
    ```
 
-5. **Actualizar OpenSpec**
-   - En tasks.md: `- [ ]` → `- [x]`
+5. **Update OpenSpec**
+   - In tasks.md: `- [ ]` → `- [x]`
 
-### 4. Mostrar Progreso
+### 4. Show Progress
 
 ```
-## Implementando: <change>
+## Implementing: <change>
 
 Beads: <in_progress>/<total> | OpenSpec: <complete>/<total>
 ```
 
-## Comandos Clave
+## Key Commands
 
-### Buscar Issues por Spec
+### Search Issues by Spec
 
 ```bash
 bd list --labels "spec:<change>" --json
 ```
 
-### Ver Detalles de Issue
+### View Issue Details
 
 ```bash
 bd show <id> --json
 ```
 
-### Actualizar Estado
+### Update Status
 
 ```bash
 bd update <id> --status in_progress
 bd update <id> --status open
 ```
 
-### Cerrar Issue
+### Close Issue
 
 ```bash
 bd close <id> --reason "Completed: <desc>"
 ```
 
-## Errores Comunes
+## Common Errors
 
-**No hay beads para este change:**
-
-```
-⚠️  No se encontraron beads con label spec:<change>
-Ejecuta primero: Skill openspec-to-beads
-```
-
-**Beads no inicializado:**
+**No beads for this change:**
 
 ```
-⚠️  Beads no está inicializado
-Ejecuta: bd init --prefix <project>
+⚠️  No beads found with label spec:<change>
+Run first: Skill openspec-to-beads
 ```
 
-**Issue bloqueado:**
+**Beads not initialized:**
 
 ```
-⚠️  Issue <id> está bloqueado por: <blocking-id>
-Usa: bd show <id> para ver detalles
+⚠️  Beads is not initialized
+Run: bd init --prefix <project>
 ```
 
-## Sincronización
+**Issue blocked:**
 
-Al completar todas las tasks:
+```
+⚠️  Issue <id> is blocked by: <blocking-id>
+Use: bd show <id> for details
+```
 
-- Beads issues deben estar "closed"
-- OpenSpec tasks.md debe tener `- [x]` en todas
+## Synchronization
 
-Recomendar al usuario:
+When all tasks are complete:
+
+- Beads issues should be "closed"
+- OpenSpec tasks.md should have `- [x]` in all
+
+Recommend to user:
 
 ```bash
-bd sync  # Sincronizar beads con git
+bd sync  # Sync beads with git
 ```
 
-## Integración con Otras Skills
+## Integration with Other Skills
 
-- **openspec-to-beads**: Crea los beads desde specs (pre-implementación)
-- **openspec-apply-change**: Flujo sin beads (fallback)
-- **openspec-archive-change**: Archiva cambio completado
+- **openspec-to-beads**: Creates beads from specs (pre-implementation)
+- **openspec-apply-change**: Flow without beads (fallback)
+- **openspec-archive-change**: Archive completed change
 
-## Ejemplo de Output
+## Output Example
 
 ```
-## Implementando: add-auth
+## Implementing: add-auth
 
 Beads: 2/5 | OpenSpec: 2/5
 
-▶ Trabajando en: bead-123 "add-auth: Implementar login API"
-✓ Completado
+▶ Working on: bead-123 "add-auth: Implement login API"
+✓ Completed
 
-▶ Trabajando en: bead-124 "add-auth: Crear componente Login"
-✓ Completado
+▶ Working on: bead-124 "add-auth: Create Login component"
+✓ Completed
 
-Quedan 3 tasks...
+3 tasks remaining...
 ```
